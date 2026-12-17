@@ -89,42 +89,47 @@ ______________________________________________________ */
 
 // Ejercicio carrito de compras
 
-// Pregunta primer cliente
+// Configuración inicial (no se reasignan)
 const primerCliente = confirm("¿Es tu primera vez comprando con nosotros?");
-const descuento = 10;
+const PORCENTAJE_DESCUENTO = 10;
 
-// Recopilación de cantidad de productos con prompt y validación con while
-let cantidadProductos = parseInt(prompt("¿Cuántos productos deseas agregar al carrito?"), 10);
-
-while (!cantidadProductos || cantidadProductos <= 0) {
-  cantidadProductos = parseInt(prompt("Ingresa un número válido mayor a 0 para la cantidad de productos:"), 10);
-}
-
-// Acumulador para el subtotal y variables finales
+// Variables que cambian durante la ejecución
+let cantidadProductos = 0;
 let subtotalPagar = 0;
-let montoDescuento = 0;
-let totalPagar = 0;
 
-// Solicitar el precio de cada producto con for
-for (let i = 1; i <= cantidadProductos; i++) {
-  let precio = parseFloat(prompt("Ingresa el precio del producto #" + i + ":"));
+// Bucle de interacción con condición de salida clara (break / continue)
+while (true) {
+  const entradaPrecio = prompt(
+    "Ingresa el precio del producto #" + (cantidadProductos + 1) + " (o escribe 'salir' / cancela para finalizar):"
+  );
 
-  while (!precio || precio <= 0) {
-    precio = parseFloat(prompt("Precio no válido. Ingresa el precio del producto #" + i + ":"));
+  // Salida explícita del ciclo
+  if (entradaPrecio === null || entradaPrecio.trim().toLowerCase() === "salir") {
+    break;
   }
 
-  subtotalPagar = subtotalPagar + precio;
+  const precio = parseFloat(entradaPrecio.replace(",", "."));
+
+  // Validación con if / else dentro del ciclo
+  if (Number.isNaN(precio) || precio <= 0) {
+    alert("Precio no válido. Ingresa un número mayor que 0 o 'salir' para finalizar.");
+    continue;
+  } else {
+    cantidadProductos++;
+    subtotalPagar += precio;
+  }
+
+  const seguirAgregando = confirm("¿Deseas agregar otro producto?");
+  if (!seguirAgregando) {
+    break;
+  }
 }
 
-// Aplicar descuento al finalizar la carga de productos
-if (primerCliente) {
-  montoDescuento = (subtotalPagar * descuento) / 100;
-  totalPagar = subtotalPagar - montoDescuento;
-} else {
-  totalPagar = subtotalPagar;
-}
+// Cálculo del descuento y total final
+const montoDescuento = primerCliente ? (subtotalPagar * PORCENTAJE_DESCUENTO) / 100 : 0;
+const totalPagar = subtotalPagar - montoDescuento;
 
-// Consola y alerta final
+// Salida por consola y alerta
 console.log("Cantidad de productos:", cantidadProductos);
 console.log("Subtotal:", subtotalPagar.toFixed(2));
 console.log("Descuento aplicado:", montoDescuento.toFixed(2));
@@ -133,6 +138,6 @@ console.log("Total a pagar:", totalPagar.toFixed(2));
 alert(
   "Productos agregados: " + cantidadProductos + "\n" +
   "Subtotal: $" + subtotalPagar.toFixed(2) + "\n" +
-  (primerCliente ? "Descuento (" + descuento + "%): -$" + montoDescuento.toFixed(2) + "\n" : "") +
+  (primerCliente ? "Descuento (" + PORCENTAJE_DESCUENTO + "%): -$" + montoDescuento.toFixed(2) + "\n" : "") +
   "Total a pagar: $" + totalPagar.toFixed(2)
 );
